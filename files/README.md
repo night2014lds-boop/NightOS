@@ -1,6 +1,6 @@
 # nightOS
 
-A Debian 13 (trixie) based operating system with a **live mode** and a black text-mode (TTY) installer.
+A Debian based operating system with a **live mode** and a black text-mode (TTY) installer.
 
 > Status: early / experimental. Test in a virtual machine first.
 
