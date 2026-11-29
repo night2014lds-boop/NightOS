@@ -37,7 +37,7 @@
 </style>
 </head>
 <body>
- 
+
 <header>
   <div class="bar">
     <a class="logo" href="#inicio" aria-label="nightOS">
@@ -55,9 +55,9 @@
     </nav>
   </div>
 </header>
- 
+
 <main>
- 
+
 <section id="inicio" class="hero">
   <h1>nightOS</h1>
   <p>Um sistema operacional baseado em <strong>Debian</strong>, com <strong>modo live</strong> (teste sem instalar) e um instalador em modo texto, todo preto, no estilo TTY.</p>
@@ -65,17 +65,17 @@
   <a class="btn" href="#download">Baixar o nightOS</a>
   <a class="btn alt" href="#ajuda">Como instalar</a>
 </section>
- 
+
 <div class="grid">
   <div class="card"><h3>Modo live</h3><p>Inicie pelo pen-drive e use o desktop sem mexer no seu computador.</p></div>
   <div class="card"><h3>Instalador em texto</h3><p>Setas, Enter e espaço. Idioma, teclado, Wi-Fi, disco, usuários, desktop e programas.</p></div>
   <div class="card"><h3>Base Debian</h3><p>Pacotes e atualizações do Debian 13 (trixie), estável e conhecido.</p></div>
 </div>
- 
+
 <h2 id="download">Download</h2>
 <p>Baixe a imagem ISO oficial do nightOS (64 bits) na página de lançamentos do projeto no GitHub:</p>
-<a class="btn" href="https://github.com/Night2014/nightOS/releases/latest">Baixar nightOS (ISO)</a>
-<a class="btn alt" href="https://github.com/Night2014/nightOS">Código no GitHub</a>
+<a class="btn" href="https://github.com/night2014lds-boop/NightOS/releases/latest">Baixar nightOS (ISO)</a>
+<a class="btn alt" href="https://github.com/night2014lds-boop/NightOS">Código no GitHub</a>
 <table>
   <tr><th>Arquitetura</th><td>64 bits (amd64 / x86_64)</td></tr>
   <tr><th>Base</th><td>Debian 13 "trixie"</td></tr>
@@ -83,9 +83,9 @@
   <tr><th>Live</th><td>usuário <code>user</code>, senha <code>live</code></td></tr>
 </table>
 <p>Se o arquivo vier dividido em partes (<code>.part00</code>, <code>.part01</code>), junte com:<br><code>cat nightOS-amd64.iso.part* &gt; nightOS-amd64.iso</code></p>
- 
+
 <h2 id="ajuda">Ajuda</h2>
- 
+
 <h3>O que você precisa para instalar</h3>
 <table>
   <tr><th>Computador</th><td>PC de 64 bits (Intel ou AMD)</td></tr>
@@ -94,7 +94,7 @@
   <tr><th>Pen-drive</th><td>8 GB ou mais (USB 3.0 é mais rápido)</td></tr>
   <tr><th>Internet</th><td>obrigatória durante a instalação, por cabo de rede ou Wi-Fi</td></tr>
 </table>
- 
+
 <h3>Onde comprar um pen-drive</h3>
 <p>Qualquer loja de informática ou eletrônicos serve, e também as lojas online (Amazon, Mercado Livre, Kabum, Magazine Luiza, Shopee). Dicas:</p>
 <ul>
@@ -103,7 +103,7 @@
   <li>Desconfie de preço muito baixo em marca desconhecida: pen-drives falsificados têm menos capacidade do que anunciam.</li>
   <li>Use um pen-drive que possa ser apagado: ele será formatado.</li>
 </ul>
- 
+
 <h3>Passo a passo</h3>
 <ol>
   <li><strong>Baixe o ISO</strong> na seção Download.</li>
@@ -113,28 +113,27 @@
   <li><strong>Siga o instalador:</strong> use as setas e Enter, espaço para marcar opções e <em>Back</em> para voltar.</li>
   <li><strong>Ao terminar</strong>, retire o pen-drive e reinicie. Você verá a tela de login.</li>
 </ol>
- 
+
 <div class="warn"><strong>Atenção:</strong> o instalador usa o <strong>disco inteiro</strong> e apaga tudo nele. Faça backup antes. Para só experimentar, use o modo live ou uma máquina virtual (VirtualBox, QEMU).</div>
- 
+
 <h3>Problemas comuns</h3>
 <ul>
   <li><strong>Não inicia pelo pen-drive:</strong> entre na BIOS/UEFI e desative o <em>Secure Boot</em>, depois tente de novo.</li>
   <li><strong>Sem Wi-Fi no instalador:</strong> o instalador mostra um erro e não continua sem internet. Use um cabo de rede ou um adaptador USB Wi-Fi compatível com Linux.</li>
   <li><strong>Tela preta no modo live:</strong> volte ao menu de texto (<code>Ctrl+Alt+F1</code>) e tente instalar mesmo assim, ou reinicie.</li>
-  <li><strong>Achou um erro?</strong> Abra uma <em>Issue</em> no <a href="https://github.com/Night2014/nightOS/issues">GitHub do projeto</a>.</li>
+  <li><strong>Achou um erro?</strong> Abra uma <em>Issue</em> no <a href="https://github.com/night2014lds-boop/NightOS/issues">GitHub do projeto</a>.</li>
 </ul>
- 
+
 <h2 id="creditos">Créditos</h2>
 <p>O nightOS foi criado pelo usuário <strong>Night2014</strong> no GitHub:
-  <a href="https://github.com/Night2014">github.com/Night2014</a>.</p>
+  <a href="https://github.com/night2014lds-boop">github.com/night2014lds-boop</a>.</p>
 <p>Ele é feito com pacotes do <a href="https://www.debian.org">Debian</a>, cada um com a sua própria licença.</p>
- 
+
 </main>
- 
+
 <footer>
   nightOS &copy; 2026 Night2014. "Debian" é marca registrada da Software in the Public Interest, Inc.; o nightOS é um projeto independente, sem vínculo com o Debian.
 </footer>
- 
+
 </body>
 </html>
- 
