@@ -1,9 +1,9 @@
 name: Build nightOS ISO
 
 on:
-  workflow_dispatch:        # Actions tab > Build nightOS ISO > Run workflow
+  workflow_dispatch:
   push:
-    tags: ['v*']            # creating a tag like v0.1.0 also publishes a Release
+    tags: ['v*']
 
 permissions:
   contents: write
@@ -18,11 +18,20 @@ jobs:
       - name: Install build tools
         run: |
           apt-get update
-          apt-get install -y git ca-certificates sudo live-build debootstrap debian-archive-keyring \
-            squashfs-tools xorriso mtools dosfstools syslinux syslinux-common isolinux \
-            grub-pc-bin grub-efi-amd64-bin
+          apt-get install -y git ca-certificates sudo findutils live-build debootstrap \
+            debian-archive-keyring squashfs-tools xorriso mtools dosfstools syslinux \
+            syslinux-common isolinux grub-pc-bin grub-efi-amd64-bin
 
       - uses: actions/checkout@v4
+
+      - name: Find project files (works even inside a folder)
+        run: |
+          for f in build.sh nightos-installer dialogrc; do
+            p=$(find . -type f -name "$f" -not -path './.git/*' -not -path './build/*' | head -n1)
+            if [ -z "$p" ]; then echo "ERROR: $f was not found in the repository"; exit 1; fi
+            if [ "$p" != "./$f" ]; then cp "$p" "./$f"; fi
+            echo "found $f at $p"
+          done
 
       - name: Build ISO
         run: bash build.sh
@@ -46,10 +55,11 @@ jobs:
             build.log
           if-no-files-found: warn
 
-      - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Publish release with the ISO
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v0.1.{0}', github.run_number) }}
+          name: nightOS ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v0.1.{0}', github.run_number) }}
           files: |
             nightOS-amd64.iso*
             JOIN.txt
