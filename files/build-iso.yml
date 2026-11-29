@@ -1,0 +1,55 @@
+name: Build nightOS ISO
+
+on:
+  workflow_dispatch:        # Actions tab > Build nightOS ISO > Run workflow
+  push:
+    tags: ['v*']            # creating a tag like v0.1.0 also publishes a Release
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: debian:trixie
+      options: --privileged
+    steps:
+      - name: Install build tools
+        run: |
+          apt-get update
+          apt-get install -y git ca-certificates sudo live-build debootstrap debian-archive-keyring \
+            squashfs-tools xorriso mtools dosfstools syslinux syslinux-common isolinux \
+            grub-pc-bin grub-efi-amd64-bin
+
+      - uses: actions/checkout@v4
+
+      - name: Build ISO
+        run: bash build.sh
+
+      - name: Prepare release files
+        run: |
+          ls -lh nightOS-amd64.iso
+          if [ "$(stat -c%s nightOS-amd64.iso)" -gt 2000000000 ]; then
+            split -b 1900M -d nightOS-amd64.iso nightOS-amd64.iso.part
+            rm nightOS-amd64.iso
+            echo "Join the parts with: cat nightOS-amd64.iso.part* > nightOS-amd64.iso" > JOIN.txt
+          fi
+          ls -lh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nightOS-iso
+          path: |
+            nightOS-amd64.iso*
+            JOIN.txt
+            build.log
+          if-no-files-found: warn
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            nightOS-amd64.iso*
+            JOIN.txt
