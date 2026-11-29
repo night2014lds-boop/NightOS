@@ -24,36 +24,31 @@ jobs:
 
       - uses: actions/checkout@v4
 
-      - name: Find project files (works even inside a folder)
+      - name: Find project files
         run: |
           for f in build.sh nightos-installer dialogrc; do
             p=$(find . -type f -name "$f" -not -path './.git/*' -not -path './build/*' | head -n1)
             if [ -z "$p" ]; then echo "ERROR: $f was not found in the repository"; exit 1; fi
             if [ "$p" != "./$f" ]; then cp "$p" "./$f"; fi
-            echo "found $f at $p"
           done
 
       - name: Build ISO
         run: bash build.sh
 
+      - name: Salvar ISO inteira para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightOS-iso-pronta
+          path: nightOS-amd64.iso
+          if-no-files-found: error
+
       - name: Prepare release files
         run: |
-          ls -lh nightOS-amd64.iso
           if [ "$(stat -c%s nightOS-amd64.iso)" -gt 2000000000 ]; then
             split -b 1900M -d nightOS-amd64.iso nightOS-amd64.iso.part
             rm nightOS-amd64.iso
             echo "Join the parts with: cat nightOS-amd64.iso.part* > nightOS-amd64.iso" > JOIN.txt
           fi
-          ls -lh
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: nightOS-iso
-          path: |
-            nightOS-amd64.iso*
-            JOIN.txt
-            build.log
-          if-no-files-found: warn
 
       - name: Publish release with the ISO
         uses: softprops/action-gh-release@v2
