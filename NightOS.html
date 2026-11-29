@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nightOS - sistema operacional baseado em Debian</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0e1a'/%3E%3Cpath d='M20 5a11 11 0 1 0 7 17A9 9 0 0 1 20 5z' fill='%23f4f1d0'/%3E%3C/svg%3E">
+<style>
+  :root { --bg:#fff; --text:#222; --muted:#666; --bar:#0b0e1a; --accent:#5b6bd6; --line:#d8d8e0; --soft:#f5f6fb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 "Lucida Grande", Verdana, Arial, sans-serif; color:var(--text); background:var(--bg); }
+  a { color:#2b3bb0; }
+  header { background:var(--bar); border-bottom:4px solid var(--accent); }
+  .bar { max-width:960px; margin:0 auto; padding:10px 16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+  .logo { display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; font-size:26px; font-weight:bold; letter-spacing:.5px; }
+  nav a { color:#cfd3f5; text-decoration:none; margin-left:18px; font-size:15px; }
+  nav a:hover { color:#fff; text-decoration:underline; }
+  main { max-width:960px; margin:0 auto; padding:0 16px 40px; }
+  .hero { margin:28px 0; padding:28px; background:var(--soft); border:1px solid var(--line); border-left:6px solid var(--accent); }
+  .hero h1 { margin:0 0 8px; font-size:30px; }
+  .hero p { margin:6px 0; color:var(--muted); }
+  .btn { display:inline-block; margin:14px 10px 0 0; padding:12px 22px; background:var(--accent); color:#fff; text-decoration:none; font-weight:bold; border-radius:4px; }
+  .btn:hover { background:#4656c0; }
+  .btn.alt { background:#fff; color:#2b3bb0; border:1px solid var(--accent); }
+  h2 { margin:36px 0 10px; padding-bottom:6px; border-bottom:2px solid var(--line); font-size:24px; }
+  h3 { margin:22px 0 6px; font-size:18px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+  .card { padding:14px 16px; border:1px solid var(--line); background:#fff; }
+  .card h3 { margin-top:0; }
+  table { border-collapse:collapse; width:100%; margin:8px 0; }
+  th, td { text-align:left; padding:8px 10px; border:1px solid var(--line); }
+  th { background:var(--soft); width:38%; }
+  .warn { margin:14px 0; padding:12px 16px; background:#fff6e0; border:1px solid #e4c36a; }
+  code { background:var(--soft); padding:2px 6px; border:1px solid var(--line); font-size:14px; }
+  footer { border-top:1px solid var(--line); text-align:center; color:var(--muted); font-size:14px; padding:18px 16px; }
+  @media (max-width:560px) { nav a { margin:0 14px 0 0; } .hero h1 { font-size:24px; } }
+</style>
+</head>
+<body>
+ 
+<header>
+  <div class="bar">
+    <a class="logo" href="#inicio" aria-label="nightOS">
+      <svg viewBox="0 0 32 32" width="36" height="36" aria-hidden="true">
+        <defs><mask id="moon"><rect width="32" height="32" fill="#fff"/><circle cx="21" cy="12" r="10" fill="#000"/></mask></defs>
+        <circle cx="16" cy="16" r="13" fill="#f4f1d0" mask="url(#moon)"/>
+      </svg>
+      nightOS
+    </a>
+    <nav>
+      <a href="#inicio">Início</a>
+      <a href="#download">Download</a>
+      <a href="#ajuda">Ajuda</a>
+      <a href="#creditos">Créditos</a>
+    </nav>
+  </div>
+</header>
+ 
+<main>
+ 
+<section id="inicio" class="hero">
+  <h1>nightOS</h1>
+  <p>Um sistema operacional baseado em <strong>Debian</strong>, com <strong>modo live</strong> (teste sem instalar) e um instalador em modo texto, todo preto, no estilo TTY.</p>
+  <p>Escolha o desktop (Xfce, KDE Plasma, GNOME, MATE, Cinnamon ou LXQt), os programas e instale a partir de um pen-drive.</p>
+  <a class="btn" href="#download">Baixar o nightOS</a>
+  <a class="btn alt" href="#ajuda">Como instalar</a>
+</section>
+ 
+<div class="grid">
+  <div class="card"><h3>Modo live</h3><p>Inicie pelo pen-drive e use o desktop sem mexer no seu computador.</p></div>
+  <div class="card"><h3>Instalador em texto</h3><p>Setas, Enter e espaço. Idioma, teclado, Wi-Fi, disco, usuários, desktop e programas.</p></div>
+  <div class="card"><h3>Base Debian</h3><p>Pacotes e atualizações do Debian 13 (trixie), estável e conhecido.</p></div>
+</div>
+ 
+<h2 id="download">Download</h2>
+<p>Baixe a imagem ISO oficial do nightOS (64 bits) na página de lançamentos do projeto no GitHub:</p>
+<a class="btn" href="https://github.com/Night2014/nightOS/releases/latest">Baixar nightOS (ISO)</a>
+<a class="btn alt" href="https://github.com/Night2014/nightOS">Código no GitHub</a>
+<table>
+  <tr><th>Arquitetura</th><td>64 bits (amd64 / x86_64)</td></tr>
+  <tr><th>Base</th><td>Debian 13 "trixie"</td></tr>
+  <tr><th>Formato</th><td>ISO híbrido (pen-drive e DVD, BIOS e UEFI)</td></tr>
+  <tr><th>Live</th><td>usuário <code>user</code>, senha <code>live</code></td></tr>
+</table>
+<p>Se o arquivo vier dividido em partes (<code>.part00</code>, <code>.part01</code>), junte com:<br><code>cat nightOS-amd64.iso.part* &gt; nightOS-amd64.iso</code></p>
+ 
+<h2 id="ajuda">Ajuda</h2>
+ 
+<h3>O que você precisa para instalar</h3>
+<table>
+  <tr><th>Computador</th><td>PC de 64 bits (Intel ou AMD)</td></tr>
+  <tr><th>Memória RAM</th><td>mínimo 2 GB (recomendado 4 GB ou mais)</td></tr>
+  <tr><th>Disco</th><td>mínimo 20 GB livres (o disco escolhido é apagado por inteiro)</td></tr>
+  <tr><th>Pen-drive</th><td>8 GB ou mais (USB 3.0 é mais rápido)</td></tr>
+  <tr><th>Internet</th><td>obrigatória durante a instalação, por cabo de rede ou Wi-Fi</td></tr>
+</table>
+ 
+<h3>Onde comprar um pen-drive</h3>
+<p>Qualquer loja de informática ou eletrônicos serve, e também as lojas online (Amazon, Mercado Livre, Kabum, Magazine Luiza, Shopee). Dicas:</p>
+<ul>
+  <li>Um de <strong>8 GB ou 16 GB</strong> já é suficiente.</li>
+  <li>Prefira <strong>USB 3.0</strong> e marcas conhecidas (SanDisk, Kingston, Samsung, Multilaser).</li>
+  <li>Desconfie de preço muito baixo em marca desconhecida: pen-drives falsificados têm menos capacidade do que anunciam.</li>
+  <li>Use um pen-drive que possa ser apagado: ele será formatado.</li>
+</ul>
+ 
+<h3>Passo a passo</h3>
+<ol>
+  <li><strong>Baixe o ISO</strong> na seção Download.</li>
+  <li><strong>Grave no pen-drive</strong> com o <a href="https://rufus.ie">Rufus</a> (Windows, escolha o modo "Imagem DD") ou o <a href="https://etcher.balena.io">balenaEtcher</a> (Windows, Mac e Linux). No Linux: <code>sudo dd if=nightOS-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync</code>.</li>
+  <li><strong>Inicie pelo pen-drive.</strong> Reinicie o computador e aperte a tecla do menu de boot logo que ligar (geralmente <code>F12</code>, <code>F2</code>, <code>Esc</code> ou <code>Del</code>). Escolha o pen-drive.</li>
+  <li><strong>No menu preto do nightOS</strong>, escolha <em>Install nightOS</em> para instalar ou <em>Try nightOS live</em> para testar.</li>
+  <li><strong>Siga o instalador:</strong> use as setas e Enter, espaço para marcar opções e <em>Back</em> para voltar.</li>
+  <li><strong>Ao terminar</strong>, retire o pen-drive e reinicie. Você verá a tela de login.</li>
+</ol>
+ 
+<div class="warn"><strong>Atenção:</strong> o instalador usa o <strong>disco inteiro</strong> e apaga tudo nele. Faça backup antes. Para só experimentar, use o modo live ou uma máquina virtual (VirtualBox, QEMU).</div>
+ 
+<h3>Problemas comuns</h3>
+<ul>
+  <li><strong>Não inicia pelo pen-drive:</strong> entre na BIOS/UEFI e desative o <em>Secure Boot</em>, depois tente de novo.</li>
+  <li><strong>Sem Wi-Fi no instalador:</strong> o instalador mostra um erro e não continua sem internet. Use um cabo de rede ou um adaptador USB Wi-Fi compatível com Linux.</li>
+  <li><strong>Tela preta no modo live:</strong> volte ao menu de texto (<code>Ctrl+Alt+F1</code>) e tente instalar mesmo assim, ou reinicie.</li>
+  <li><strong>Achou um erro?</strong> Abra uma <em>Issue</em> no <a href="https://github.com/Night2014/nightOS/issues">GitHub do projeto</a>.</li>
+</ul>
+ 
+<h2 id="creditos">Créditos</h2>
+<p>O nightOS foi criado pelo usuário <strong>Night2014</strong> no GitHub:
+  <a href="https://github.com/Night2014">github.com/Night2014</a>.</p>
+<p>Ele é feito com pacotes do <a href="https://www.debian.org">Debian</a>, cada um com a sua própria licença.</p>
+ 
+</main>
+ 
+<footer>
+  nightOS &copy; 2026 Night2014. "Debian" é marca registrada da Software in the Public Interest, Inc.; o nightOS é um projeto independente, sem vínculo com o Debian.
+</footer>
+ 
+</body>
+</html>
+ 
