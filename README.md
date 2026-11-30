@@ -39,17 +39,3 @@ Tip: add `nightos=live` to the kernel command line to go straight to the live de
 ## License
 MIT for the nightOS scripts. nightOS is built from Debian packages, each with its own license.
 "Debian" is a registered trademark of Software in the Public Interest, Inc.; nightOS is independent and not affiliated with Debian.
-
-## Files in this repository
-
-| File | Description |
-|------|-------------|
-| `build.sh` | Builds the nightOS ISO with Debian live-build. It generates the live system, the boot screens and the final `nightOS-amd64.iso`. |
-| `nightos-installer` | The nightOS main menu and installer (bash + dialog): Install, Try live, network setup, disk tools, shell, reboot and power off. |
-| `dialogrc` | Black theme of the text-mode installer. |
-| `splash.png` | Boot screen background for BIOS (syslinux): the nightOS logo on the left. |
-| `grub-bg.png` | Boot screen background for UEFI (GRUB): the nightOS logo on the left. |
-| `index.html` | The nightOS website, published with GitHub Pages. |
-| `.github/workflows/build-iso.yml` | GitHub Actions workflow that builds the ISO and attaches it to a Release. |
-| `README.md` | This file. |
-| `LICENSE` | MIT license of the nightOS scripts. |
