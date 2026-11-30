@@ -176,7 +176,7 @@ DEFAULT start
 PROMPT 0
 TIMEOUT 300
 NOESCAPE 0
-MENU TITLE nightOS
+MENU TITLE nightOS  build @B@
 MENU BACKGROUND splash.png
 MENU RESOLUTION 800 600
 MENU MARGIN 2
@@ -244,7 +244,9 @@ EOF
 w "$BOOT/theme.txt" <<'EOF'
 desktop-image: "background.png"
 desktop-color: "#000000"
-title-text: ""
+title-text: "nightOS  build @B@"
+title-font: "Unifont Regular 16"
+title-color: "#9aa0c8"
 message-font: "Unifont Regular 16"
 terminal-font: "Unifont Regular 16"
 
@@ -281,7 +283,8 @@ if [ -z "$K" ] || [ -z "$I" ]; then
     exit 0
 fi
 K=/$K; I=/$I
-fill() { sed "s|@K@|$K|g; s|@I@|$I|g" "$1" > "$2"; }
+B=${BUILD_ID:-dev}
+fill() { sed "s|@K@|$K|g; s|@I@|$I|g; s|@B@|$B|g" "$1" > "$2"; }
 
 # BIOS (syslinux)
 if [ -d isolinux ]; then
@@ -298,19 +301,42 @@ fi
 mkdir -p boot/grub/theme
 fill $T/grub.cfg.in boot/grub/grub.cfg
 cp $T/grub-bg.png boot/grub/theme/background.png
-cp $T/theme.txt boot/grub/theme/theme.txt
+fill $T/theme.txt boot/grub/theme/theme.txt
 for p in c n ne e se s sw w nw; do cp $T/select.png boot/grub/theme/select_$p.png; done
 if [ -f /usr/share/grub/unicode.pf2 ]; then cp /usr/share/grub/unicode.pf2 boot/grub/theme/unicode.pf2; fi
 exit 0
 EOF
 chmod +x $C/hooks/live/0900-nightos-boot.hook.binary
 
+export BUILD_ID=$(date -u +%Y%m%d-%H%M)
 echo "==> Building the ISO (downloads ~1-2 GB, takes 10-40 minutes)..."
 lb build 2>&1 | tee ../build.log
 
 ISO=$(ls -1 *.iso | head -n1)
 mv "$ISO" ../nightOS-amd64.iso
 cd ..
+
+# ---- put the nightOS boot screens directly on the finished ISO.
+# This does not depend on live-build internals, so Debian's default screen cannot win.
+echo "==> Applying the nightOS boot screens (build $BUILD_ID)..."
+ST=$(mktemp -d)
+mkdir -p "$ST/binary/live" "$ST/binary/isolinux" "$ST/config"
+cp -a build/config/nightos-boot "$ST/config/"
+for f in build/binary/live/vmlinuz* build/binary/live/initrd.img*; do
+    if [ -e "$f" ]; then touch "$ST/binary/live/$(basename "$f")"; fi
+done
+(cd "$ST" && BUILD_ID="$BUILD_ID" sh "$SRC/build/config/hooks/live/0900-nightos-boot.hook.binary")
+XARGS=(-overwrite on -mkdir /boot/grub/theme)
+for f in "$ST"/binary/isolinux/*; do XARGS+=(-map "$f" "/isolinux/$(basename "$f")"); done
+XARGS+=(-map "$ST/binary/boot/grub/grub.cfg" /boot/grub/grub.cfg)
+for f in "$ST"/binary/boot/grub/theme/*; do XARGS+=(-map "$f" "/boot/grub/theme/$(basename "$f")"); done
+if xorriso -indev nightOS-amd64.iso -outdev nightOS-amd64.new.iso -boot_image any replay "${XARGS[@]}" -commit; then
+    mv nightOS-amd64.new.iso nightOS-amd64.iso
+    echo "Boot screens applied."
+else
+    rm -f nightOS-amd64.new.iso
+    echo "WARNING: could not apply the nightOS boot screens; the ISO keeps the default boot menu."
+fi
 sha256sum nightOS-amd64.iso | tee nightOS-amd64.iso.sha256
 echo
 echo "Done: $(pwd)/nightOS-amd64.iso"
