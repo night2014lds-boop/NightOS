@@ -2,7 +2,7 @@
 
 A Debian based operating system with a **live mode** and a black text-mode (TTY) installer.
 
-> Status: early / experimental. Test in a virtual machine first.
+> Status: Tested, test it yourself / recommended to use a virtual machine (VM) or Qbox. 
 
 ## Boot menu (black, text mode)
 - **Install nightOS on this computer** - step by step installer (language, keyboard, network, disk, time zone, root + user accounts, desktop, programs, extra features). "Back" is available on every screen.
