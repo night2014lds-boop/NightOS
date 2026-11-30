@@ -1,6 +1,7 @@
 #!/bin/bash
 #
-#  nightOS ISO builder.  Needs these files in the same folder: build.sh, nightos-installer, dialogrc
+#  nightOS ISO builder.  Needs these files in the same folder:
+#  build.sh, nightos-installer, dialogrc, splash.png, grub-bg.png
 #  Run on Debian 12/13 or Ubuntu, as root:      sudo bash build.sh
 #  Result: nightOS-amd64.iso  (live + installer, boots from USB/DVD, BIOS + UEFI)
 #
@@ -8,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 
 [ "$(id -u)" -eq 0 ] || { echo "Please run as root:  sudo bash build.sh"; exit 1; }
-for f in nightos-installer dialogrc; do
+for f in nightos-installer dialogrc splash.png grub-bg.png; do
     [ -f "$f" ] || { echo "Missing file: $f (put it next to build.sh)"; exit 1; }
 done
 
@@ -161,43 +162,148 @@ exit 0
 EOF
 chmod +x $C/hooks/live/0010-nightos.hook.chroot
 
-# ---- best-effort: black "nightOS" boot menu (BIOS/syslinux)
-if [ -d /usr/share/live/build/bootloaders ]; then
-    mkdir -p $C/bootloaders
-    cp -a /usr/share/live/build/bootloaders/. $C/bootloaders/
-    find $C/bootloaders -type f \( -name '*.cfg' -o -name '*.in' \) \
-        -exec sed -i 's/Debian GNU\/Linux/nightOS/g; s/Debian Live/nightOS Live/g; s/Live system/nightOS live \/ install/g' {} + || true
-    for dir in $C/bootloaders/isolinux $C/bootloaders/syslinux_common; do
-        [ -d "$dir" ] || continue
-        cat > "$dir/stdmenu.cfg" <<'MENU'
-menu background
-menu title nightOS
-menu color screen   37;40 #00000000 #00000000 none
-menu color border   37;40 #00ffffff #00000000 none
-menu color title    1;37;40 #00ffffff #00000000 none
-menu color unsel    37;40 #ffffffff #00000000 none
-menu color hotkey   1;37;40 #ffffffff #00000000 none
-menu color sel      7;37;40 #ff000000 #ffffffff all
-menu color hotsel   1;7;37;40 #ff000000 #ffffffff all
-menu color disabled 1;30;40 #60cccccc #00000000 none
-menu color scrollbar 30;40 #40000000 #00000000 none
-menu color tabmsg   37;40 #90ffffff #00000000 none
-menu color cmdmark  1;37;40 #ffffffff #00000000 none
-menu color cmdline  37;40 #ffffffff #00000000 none
-menu color timeout_msg 37;40 #80ffffff #00000000 none
-menu color timeout  1;37;40 #c0ffffff #00000000 none
-menu color help     37;40 #c0ffffff #00000000 none
-menu vshift 8
-menu rows 12
-menu helpmsgrow 15
-menu cmdlinerow 16
-menu timeoutrow 16
-menu tabmsgrow 18
-menu tabmsg Press ENTER to boot or TAB to edit a menu entry
-MENU
-        rm -f "$dir/splash.png"
+# ---- nightOS boot screens: logo on the left, "Start / Shell / Reboot" on the right
+# (BIOS = syslinux menu, UEFI = GRUB theme). A binary hook writes them with the real kernel names.
+BOOT=$C/nightos-boot
+mkdir -p "$BOOT"
+cp "$SRC/splash.png" "$BOOT/splash.png"
+cp "$SRC/grub-bg.png" "$BOOT/grub-bg.png"
+echo 'iVBORw0KGgoAAAANSUhEUgAAAAYAAAAGCAIAAABvrngfAAAAFElEQVR42mM0sWpgQAVMDBiAmkIAavIA+rRAgsIAAAAASUVORK5CYII=' | base64 -d > "$BOOT/select.png"
+
+w "$BOOT/isolinux.cfg.in" <<'EOF'
+UI vesamenu.c32
+DEFAULT start
+PROMPT 0
+TIMEOUT 300
+NOESCAPE 0
+MENU TITLE nightOS
+MENU BACKGROUND splash.png
+MENU RESOLUTION 800 600
+MENU MARGIN 2
+MENU WIDTH 30
+MENU HSHIFT 20
+MENU VSHIFT 12
+MENU ROWS 5
+MENU TABMSGROW 20
+MENU TABMSG Up/Down: move   Enter: select
+MENU COLOR screen      0 #ffffffff #00000000 none
+MENU COLOR border      0 #00000000 #00000000 none
+MENU COLOR title       0 #ffffffff #00000000 none
+MENU COLOR unsel       0 #ffaaaacc #00000000 none
+MENU COLOR hotkey      0 #ffffffff #00000000 none
+MENU COLOR sel         0 #ff000000 #ffffffff all
+MENU COLOR hotsel      0 #ff000000 #ffffffff all
+MENU COLOR tabmsg      0 #ff888899 #00000000 none
+MENU COLOR cmdline     0 #ffffffff #00000000 none
+MENU COLOR timeout_msg 0 #ff888899 #00000000 none
+MENU COLOR timeout     0 #ffffffff #00000000 none
+
+LABEL start
+  MENU LABEL ^Start
+  MENU DEFAULT
+  LINUX @K@
+  INITRD @I@
+  APPEND boot=live components quiet loglevel=3 noautologin hostname=nightos-live
+
+LABEL shell
+  MENU LABEL S^hell
+  LINUX @K@
+  INITRD @I@
+  APPEND boot=live components quiet loglevel=3 noautologin hostname=nightos-live nightos=shell
+
+LABEL reboot
+  MENU LABEL ^Reboot
+  COM32 reboot.c32
+EOF
+
+w "$BOOT/grub.cfg.in" <<'EOF'
+search --no-floppy --set=root --file @K@
+set default=0
+set timeout=30
+insmod all_video
+insmod gfxterm
+insmod png
+set gfxmode=1280x720,1024x768,auto
+loadfont /boot/grub/theme/unicode.pf2
+terminal_output gfxterm
+set theme=/boot/grub/theme/theme.txt
+
+menuentry "Start" {
+    linux @K@ boot=live components quiet loglevel=3 noautologin hostname=nightos-live
+    initrd @I@
+}
+menuentry "Shell" {
+    linux @K@ boot=live components quiet loglevel=3 noautologin hostname=nightos-live nightos=shell
+    initrd @I@
+}
+menuentry "Reboot" {
+    reboot
+}
+EOF
+
+w "$BOOT/theme.txt" <<'EOF'
+desktop-image: "background.png"
+desktop-color: "#000000"
+title-text: ""
+message-font: "Unifont Regular 16"
+terminal-font: "Unifont Regular 16"
+
++ boot_menu {
+  left = 54%
+  top = 32%
+  width = 38%
+  height = 40%
+  item_font = "Unifont Regular 16"
+  selected_item_font = "Unifont Regular 16"
+  item_color = "#9aa0c8"
+  selected_item_color = "#ffffff"
+  item_height = 36
+  item_padding = 12
+  item_spacing = 8
+  icon_width = 0
+  icon_height = 0
+  item_icon_space = 0
+  selected_item_pixmap_style = "select_*.png"
+  scrollbar = false
+}
+EOF
+
+w $C/hooks/live/0900-nightos-boot.hook.binary <<'EOF'
+#!/bin/sh
+# nightOS boot screens. Runs on the build host, in the binary stage.
+set -e
+if [ -d binary/live ]; then cd binary; fi
+T=../config/nightos-boot
+K=$(ls live/vmlinuz* 2>/dev/null | sort -V | tail -n1 || true)
+I=$(ls live/initrd.img* 2>/dev/null | sort -V | tail -n1 || true)
+if [ -z "$K" ] || [ -z "$I" ]; then
+    echo "nightOS boot: kernel/initrd not found, keeping the default boot menu"
+    exit 0
+fi
+K=/$K; I=/$I
+fill() { sed "s|@K@|$K|g; s|@I@|$I|g" "$1" > "$2"; }
+
+# BIOS (syslinux)
+if [ -d isolinux ]; then
+    fill $T/isolinux.cfg.in isolinux/isolinux.cfg
+    cp $T/splash.png isolinux/splash.png
+    for m in vesamenu.c32 libcom32.c32 libutil.c32 ldlinux.c32 reboot.c32; do
+        if [ ! -f isolinux/$m ] && [ -f /usr/lib/syslinux/modules/bios/$m ]; then
+            cp /usr/lib/syslinux/modules/bios/$m isolinux/
+        fi
     done
 fi
+
+# UEFI (GRUB)
+mkdir -p boot/grub/theme
+fill $T/grub.cfg.in boot/grub/grub.cfg
+cp $T/grub-bg.png boot/grub/theme/background.png
+cp $T/theme.txt boot/grub/theme/theme.txt
+for p in c n ne e se s sw w nw; do cp $T/select.png boot/grub/theme/select_$p.png; done
+if [ -f /usr/share/grub/unicode.pf2 ]; then cp /usr/share/grub/unicode.pf2 boot/grub/theme/unicode.pf2; fi
+exit 0
+EOF
+chmod +x $C/hooks/live/0900-nightos-boot.hook.binary
 
 echo "==> Building the ISO (downloads ~1-2 GB, takes 10-40 minutes)..."
 lb build 2>&1 | tee ../build.log
