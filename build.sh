@@ -162,6 +162,17 @@ exit 0
 EOF
 chmod +x $C/hooks/live/0010-nightos.hook.chroot
 
+# ---- second safety net: replace live-build's own boot picture and texts (the Debian hard-hat screen)
+if [ -d /usr/share/live/build/bootloaders ]; then
+    mkdir -p $C/bootloaders
+    cp -a /usr/share/live/build/bootloaders/. $C/bootloaders/
+    for d in isolinux syslinux syslinux_common grub-pc grub-efi grub; do
+        if [ -f "$C/bootloaders/$d/splash.png" ]; then cp "$SRC/splash.png" "$C/bootloaders/$d/splash.png"; fi
+    done
+    find $C/bootloaders -type f \( -name '*.cfg' -o -name '*.in' \) \
+        -exec sed -i 's/Debian GNU\/Linux/nightOS/g; s/Debian Live/nightOS/g; s/Live system/Start nightOS/g' {} + || true
+fi
+
 # ---- nightOS boot screens: logo on the left, "Start / Shell / Reboot" on the right
 # (BIOS = syslinux menu, UEFI = GRUB theme). A binary hook writes them with the real kernel names.
 BOOT=$C/nightos-boot
