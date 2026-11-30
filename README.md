@@ -20,7 +20,7 @@ Tip: add `nightos=live` to the kernel command line to go straight to the live de
 | `dialogrc` | black theme of the installer |
 | `.github/workflows/build-iso.yml` | GitHub Actions: builds the ISO and publishes Releases |
 | `LICENSE`, `README.md` | license and this file |
-![nightOS](splash.png)
+
 ## Get the ISO
 - **Without a Linux PC:** open the **Actions** tab > **Build nightOS ISO** > **Run workflow**. When it ends, download the ISO from *Artifacts*.
   Creating a tag (for example `v0.1.0`) publishes a Release with the ISO.
@@ -29,7 +29,7 @@ Tip: add `nightos=live` to the kernel command line to go straight to the live de
 ## 🌙 Site: night2014lds-boop.github.io/NightOS
 ## Write to USB
 `sudo dd if=nightOS-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync` (erases the stick!) or Rufus in *DD Image* mode.
-
+![nightOS](splash.png)
 ## Limitations
 - The installer needs internet (it downloads Debian packages).
 - It uses the whole disk (GPT + EFI + ext4). No manual partitioning / dual boot yet.
